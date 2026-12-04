@@ -1,0 +1,20 @@
+services:
+  helios-compass:
+    build: .
+    container_name: helios-compass
+    ports:
+      - "8000:8000"
+    environment:
+      - HELIOS_DB_PATH=/app/data/helios_compass.db
+      - SCAN_INTERVAL_HOURS=6
+      - ENABLE_LIVE_SCAN=true
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL:-}
+      - EMAIL_DIGEST_TO=${EMAIL_DIGEST_TO:-}
+    volumes:
+      - helios_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  helios_data:

@@ -1,0 +1,19 @@
+[project]
+name = "helios-compass"
+version = "1.0.0"
+description = "Automated Hackathon Radar, Telegram Bot, and AI Engineer Career Dashboard (IST)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+strict = false
+check_untyped_defs = true
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

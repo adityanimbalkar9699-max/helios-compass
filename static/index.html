@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="luminary">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helios Compass — AI Engineer Hackathon Radar (IST)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23A56A24' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23A56A24'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <span class="brand-name">Helios Compass</span>
+          <span class="brand-sub">AI Engineer Hackathon Radar</span>
+        </div>
+      </div>
+
+      <div class="masthead-controls">
+        <div class="ist-clock" aria-live="polite">
+          <span class="meta-label">IST Reference</span>
+          <strong id="ist-clock-value" class="tabular">--:-- IST</strong>
+        </div>
+
+        <div class="theme-switcher" role="group" aria-label="Studio lighting theme">
+          <button type="button" class="theme-btn is-active" data-theme-target="luminary">Luminary</button>
+          <button type="button" class="theme-btn" data-theme-target="sunset">Sunset</button>
+          <button type="button" class="theme-btn" data-theme-target="carbon">Carbon</button>
+        </div>
+
+        <button type="button" id="run-scan-btn" class="btn-primary">Verify &amp; Scan Now</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Horizon -->
+    <section class="hero-horizon">
+      <div class="hero-copy">
+        <p class="eyebrow">Free · Student &amp; Solo Eligible · Asia/Kolkata Normalized</p>
+        <h1 class="hero-title">Precision radar for uncrowded AI engineering hackathons.</h1>
+        <p class="hero-lead">
+          Zero paid clutter, zero expired listings. Every competition is verified live, normalized to IST,
+          scored against your AI Engineer portfolio roadmap, and cleared against college exam windows.
+        </p>
+
+        <div class="hero-stats" id="hero-stats">
+          <div class="stat-block">
+            <span class="stat-num tabular" id="stat-active">0</span>
+            <span class="stat-label">Verified Free Events</span>
+          </div>
+          <div class="stat-block">
+            <span class="stat-num tabular" id="stat-closing">0</span>
+            <span class="stat-label">Closing Within 72h</span>
+          </div>
+          <div class="stat-block">
+            <span class="stat-num tabular" id="stat-maharashtra">0</span>
+            <span class="stat-label">Maharashtra &amp; College</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-canvas-frame">
+        <div class="canvas-header">
+          <span class="meta-label">Orbital Scope Horizon</span>
+          <span class="canvas-caption" id="canvas-selected-label">Click any orbital beacon to inspect</span>
+        </div>
+        <canvas id="radar-canvas" aria-label="Interactive 3D orbital radar of verified hackathons"></canvas>
+        <div class="canvas-legend">
+          <span>Inner Ring: College &amp; Maharashtra</span>
+          <span>Middle: India National</span>
+          <span>Outer: Global</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Lifecycle Controls -->
+    <section class="filter-bar" aria-label="Hackathon filters">
+      <div class="tab-strip" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="all" role="tab">All Active <span class="count-pill tabular" id="count-all">0</span></button>
+        <button type="button" class="tab-btn" data-tab="closing_soon" role="tab">Closing Soon (&le;72h) <span class="count-pill tabular" id="count-closing">0</span></button>
+        <button type="button" class="tab-btn" data-tab="live_now" role="tab">Live Now <span class="count-pill tabular" id="count-live">0</span></button>
+        <button type="button" class="tab-btn" data-tab="upcoming" role="tab">Upcoming <span class="count-pill tabular" id="count-upcoming">0</span></button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="scope-pills" role="group" aria-label="Geographic scope">
+          <button type="button" class="pill-btn is-active" data-scope="all">All Scopes</button>
+          <button type="button" class="pill-btn" data-scope="maharashtra">Maharashtra</button>
+          <button type="button" class="pill-btn" data-scope="district_college">College / District</button>
+          <button type="button" class="pill-btn" data-scope="india_national">India National</button>
+          <button type="button" class="pill-btn" data-scope="global">Global</button>
+        </div>
+
+        <div class="input-row">
+          <input type="search" id="search-input" class="field-input" placeholder="Search title, organizer, skill..." aria-label="Search hackathons">
+          <select id="skill-select" class="field-select" aria-label="Filter by AI Engineer skill">
+            <option value="">All AI Roadmap Skills</option>
+            <option value="Tool-Calling Agents">Tool-Calling Agents</option>
+            <option value="RAG">RAG &amp; Retrieval</option>
+            <option value="Voice">Voice &amp; Multimodal AI</option>
+            <option value="LLMs">LLMs &amp; Reasoning</option>
+            <option value="Evals">Evals &amp; Guardrails</option>
+            <option value="Fine-Tuning">Fine-Tuning &amp; LoRA</option>
+            <option value="MLOps">MLOps &amp; Inference</option>
+            <option value="FastAPI">FastAPI Backends</option>
+          </select>
+          <label class="toggle-check"><input type="checkbox" id="solo-check"> Solo OK</label>
+          <label class="toggle-check"><input type="checkbox" id="cert-check"> Cert Verified</label>
+          <label class="toggle-check"><input type="checkbox" id="exam-check" checked> Hide Exam Clashes</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Asymmetric Split Workspace -->
+    <section class="workspace-grid">
+      <div class="feed-column">
+        <div class="section-head">
+          <h2>Verified Opportunity Ledger</h2>
+          <span class="meta-note" id="scan-status-note">Loading scan telemetry...</span>
+        </div>
+        <div id="hackathon-list" class="hackathon-list" aria-live="polite"></div>
+      </div>
+
+      <aside class="inspector-column" aria-label="Selected hackathon decision inspector">
+        <div id="inspector-empty" class="inspector-panel">
+          <p class="eyebrow">5-Second Decision Deck</p>
+          <h3>Select an opportunity to inspect its Rule Card, Day-0 Blue-Ocean ideas, and Tracker.</h3>
+        </div>
+
+        <div id="inspector-content" class="inspector-panel is-hidden">
+          <div class="inspector-top">
+            <span class="verdict-tag" id="insp-verdict">JOIN NOW</span>
+            <span class="meta-note tabular" id="insp-scores">AI Fit -- · Blue Ocean --</span>
+          </div>
+          <h3 id="insp-title" class="insp-title">Title</h3>
+          <p id="insp-meta" class="insp-meta"></p>
+
+          <div class="insp-actions">
+            <a id="insp-official-link" class="btn-primary" href="#" target="_blank" rel="noopener noreferrer">Official Page</a>
+            <a id="insp-ics-link" class="btn-secondary" href="#">Download .ics</a>
+            <a id="insp-gcal-link" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Google Calendar</a>
+          </div>
+
+          <!-- 5-Second Rule Card -->
+          <div class="sub-section">
+            <h4>5-Second Should I Join? Rule Card</h4>
+            <dl class="rule-grid" id="insp-rule-grid"></dl>
+          </div>
+
+          <!-- Day-0 Anti-Cliché Ideas -->
+          <div class="sub-section">
+            <h4>Day-0 Blue-Ocean Idea Generator</h4>
+            <p class="meta-note">Rejects crowded clichés; enforces live audio/AI pipeline + key-free Docker fallback.</p>
+            <div id="insp-ideas" class="ideas-stack"></div>
+          </div>
+
+          <!-- Personal Application Tracker -->
+          <div class="sub-section">
+            <h4>Personal Application Tracker</h4>
+            <form id="tracker-form" class="tracker-form">
+              <label>
+                <span>Pipeline Stage</span>
+                <select id="trk-status" class="field-select">
+                  <option value="saved">Saved</option>
+                  <option value="registered">Registered</option>
+                  <option value="building">Building</option>
+                  <option value="submitted">Submitted</option>
+                  <option value="result">Result</option>
+                </select>
+              </label>
+              <label>
+                <span>GitHub Repository URL</span>
+                <input type="url" id="trk-github" class="field-input" placeholder="https://github.com/...">
+              </label>
+              <label>
+                <span>Live Demo / Docker URL</span>
+                <input type="url" id="trk-live" class="field-input" placeholder="https://...">
+              </label>
+              <label>
+                <span>Pitch Deck PDF URL</span>
+                <input type="url" id="trk-pdf" class="field-input" placeholder="https://...">
+              </label>
+              <label>
+                <span>Engineering Notes</span>
+                <textarea id="trk-notes" class="field-input" rows="2" placeholder="Track selection, teammate notes, submission proof..."></textarea>
+              </label>
+              <div class="tracker-submit-row">
+                <button type="submit" class="btn-primary">Save Tracker</button>
+                <span id="trk-feedback" class="meta-note"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Operations & Career Intelligence Strip -->
+    <section class="ops-grid">
+      <article class="ops-panel">
+        <p class="eyebrow">Career Compounding</p>
+        <h3>AI Engineer Roadmap Coverage</h3>
+        <p class="meta-note" id="roadmap-summary-note">Computing active skill coverage...</p>
+        <div id="roadmap-bars" class="roadmap-bars"></div>
+      </article>
+
+      <article class="ops-panel">
+        <p class="eyebrow">Academic Guardrail</p>
+        <h3>College Exam Blackout Filter</h3>
+        <form id="exam-form" class="exam-form">
+          <input type="text" id="exam-title" class="field-input" placeholder="e.g. Sem 5 End-Sem Exams" required>
+          <div class="exam-dates">
+            <input type="datetime-local" id="exam-start" class="field-input" required aria-label="Exam start IST">
+            <input type="datetime-local" id="exam-end" class="field-input" required aria-label="Exam end IST">
+          </div>
+          <button type="submit" class="btn-secondary">Add Blackout Window</button>
+        </form>
+        <ul id="exam-list" class="exam-list"></ul>
+      </article>
+
+      <article class="ops-panel">
+        <p class="eyebrow">Alerts &amp; Channels</p>
+        <h3>Telegram Bot &amp; Automation Hooks</h3>
+        <p class="meta-note" id="telegram-status-note">Checking Telegram BotFather status...</p>
+        <div class="cmd-buttons">
+          <button type="button" class="pill-btn cmd-btn" data-cmd="/today">/today</button>
+          <button type="button" class="pill-btn cmd-btn" data-cmd="/closing">/closing</button>
+          <button type="button" class="pill-btn cmd-btn" data-cmd="/ai">/ai</button>
+          <button type="button" class="pill-btn cmd-btn" data-cmd="/maharashtra">/maharashtra</button>
+          <button type="button" class="pill-btn cmd-btn" data-cmd="/solo">/solo</button>
+        </div>
+        <pre id="telegram-console" class="telegram-console">Run a command above or dispatch a dry-run alert preview.</pre>
+        <div class="channel-links">
+          <button type="button" id="send-telegram-btn" class="btn-primary">Test / Send Telegram Alert</button>
+          <a href="/api/calendar.ics" class="btn-secondary">Export All .ics</a>
+          <a href="/api/feed/n8n.json" target="_blank" rel="noopener noreferrer" class="btn-secondary">n8n JSON Feed</a>
+          <button type="button" id="email-digest-btn" class="btn-secondary">Email Digest Preview</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Helios Compass · Zero Paid API Keys Required · SQLite WAL</span>
+      <span>All timings normalized to Asia/Kolkata (IST)</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
