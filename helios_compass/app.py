@@ -86,8 +86,7 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
     @contextlib.asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         if not repo.list_hackathons(include_expired=True):
-            # Populate verified baseline immediately on cold start without blocking on external hosts
-            await run_discovery_and_verification(repo, enable_live_network=False)
+            await run_discovery_and_verification(repo, enable_live_network=settings.enable_live_scan)
         scheduler_task: asyncio.Task[None] | None = None
         if settings.enable_scheduler:
             scheduler_task = asyncio.create_task(_periodic_scan_loop(application))
@@ -278,6 +277,29 @@ def create_app(custom_settings: Settings | None = None) -> FastAPI:
             event_type="manual_dispatch",
             hackathon_id=top.id,
         )
+
+    @app.get("/api/cron/notify")
+    async def cron_scan_and_notify() -> dict[str, Any]:
+        summary = await run_discovery_and_verification(
+            repo,
+            enable_live_network=settings.enable_live_scan,
+        )
+        items = repo.list_hackathons(exclude_exam_clashes=True)
+        warnings = classify_deadline_warnings(items)
+        targets = warnings[:2] if warnings else [("RADAR MATCH", h) for h in items[:2]]
+        results = []
+        for label, item in targets:
+            msg = format_telegram_alert(item, alert_kind=label)
+            results.append(
+                await dispatch_telegram_alert(
+                    msg,
+                    settings,
+                    repo,
+                    event_type=label.lower().replace(" ", "_"),
+                    hackathon_id=item.id,
+                )
+            )
+        return {"scan": summary, "notifications": results}
 
     @app.get("/api/hackathons/{hackathon_id}/calendar.ics", include_in_schema=True)
     async def download_single_ics(hackathon_id: int, request: Request) -> Response:

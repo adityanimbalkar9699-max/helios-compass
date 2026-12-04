@@ -96,6 +96,7 @@ def load_settings() -> Settings:
     except ValueError:
         interval_hours = 6
 
+    is_vercel = os.environ.get("VERCEL") == "1"
     return Settings(
         db_path=default_db,
         telegram_bot_token=os.environ.get("TELEGRAM_BOT_TOKEN", "").strip(),
@@ -104,6 +105,6 @@ def load_settings() -> Settings:
         email_digest_to=os.environ.get("EMAIL_DIGEST_TO", "").strip(),
         scan_interval_hours=interval_hours,
         enable_live_scan=os.environ.get("ENABLE_LIVE_SCAN", "true").lower() in {"1", "true", "yes"},
-        enable_scheduler=os.environ.get("ENABLE_SCHEDULER", "true").lower() in {"1", "true", "yes"},
+        enable_scheduler=False if is_vercel else os.environ.get("ENABLE_SCHEDULER", "true").lower() in {"1", "true", "yes"},
         workspace_owner_id=os.environ.get("HELIOS_OWNER_ID", "local-engineer").strip() or "local-engineer",
     )

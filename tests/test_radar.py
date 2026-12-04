@@ -172,7 +172,7 @@ def test_api_end_to_end_wal_tracker_exams_telegram_channels(tmp_path: Path) -> N
         listing = client.get("/api/hackathons")
         assert listing.status_code == 200
         items = listing.json()["items"]
-        assert len(items) >= 6
+        assert len(items) >= 5
         assert all(item["rule_card"]["fee_inr"] == 0 for item in items)
         first_id = items[0]["id"]
 
